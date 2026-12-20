@@ -13,7 +13,7 @@ public static class IdentitySeed
         var users = scope.ServiceProvider
             .GetRequiredService<UserManager<IdentityUser>>();
 
-        foreach (var name in new[] { "Administrador", "Vendedor" })
+        foreach (var name in new[] { "Administrador", "Vendedor", "Cliente", "Consulta" })
         {
             if (!await roles.RoleExistsAsync(name))
             {
@@ -24,34 +24,51 @@ public static class IdentitySeed
             }
         }
 
-        var email = settings["BootstrapAdmin:Email"];
-        var password = settings["BootstrapAdmin:Password"];
-        if (!string.IsNullOrWhiteSpace(email) &&
-            !string.IsNullOrWhiteSpace(password))
+        await CrearUsuario(users, roles,
+            settings["BootstrapAdmin:Email"],
+            settings["BootstrapAdmin:Password"],
+            "Administrador");
+
+        await CrearUsuario(users, roles,
+            settings["DemoSeller:Email"],
+            settings["DemoSeller:Password"],
+            "Vendedor");
+
+        await CrearUsuario(users, roles,
+            settings["DemoCliente:Email"],
+            settings["DemoCliente:Password"],
+            "Cliente");
+
+        await CrearUsuario(users, roles,
+            settings["DemoConsulta:Email"],
+            settings["DemoConsulta:Password"],
+            "Consulta");
+    }
+
+    private static async Task CrearUsuario(
+        UserManager<IdentityUser> users,
+        RoleManager<IdentityRole> roles,
+        string? email, string? password, string rol)
+    {
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            return;
+
+        var user = await users.FindByEmailAsync(email);
+        if (user is null)
         {
-            var admin = await users.FindByEmailAsync(email);
-            if (admin is null)
+            user = new IdentityUser
             {
-                admin = new IdentityUser {
-                    UserName = email, Email = email,
-                    EmailConfirmed = true
-                };
-                var created = await users.CreateAsync(admin, password);
-                if (!created.Succeeded)
-                    throw new Exception(string.Join("; ",
-                        created.Errors.Select(e => e.Description)));
-            }
-            if (!await users.IsInRoleAsync(admin, "Administrador"))
-                await users.AddToRoleAsync(admin, "Administrador");
+                UserName = email,
+                Email = email,
+                EmailConfirmed = true
+            };
+            var result = await users.CreateAsync(user, password);
+            if (!result.Succeeded)
+                throw new Exception(string.Join("; ",
+                    result.Errors.Select(e => e.Description)));
         }
 
-        var sellerEmail = settings["DemoSeller:Email"];
-        if (!string.IsNullOrWhiteSpace(sellerEmail))
-        {
-            var seller = await users.FindByEmailAsync(sellerEmail);
-            if (seller != null &&
-                !await users.IsInRoleAsync(seller, "Vendedor"))
-                await users.AddToRoleAsync(seller, "Vendedor");
-        }
+        if (!await users.IsInRoleAsync(user, rol))
+            await users.AddToRoleAsync(user, rol);
     }
 }

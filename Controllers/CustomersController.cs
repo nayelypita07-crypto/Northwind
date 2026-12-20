@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +11,7 @@ using NorthwindWeb.Models;
 
 namespace NorthwindWeb.Controllers
 {
+    [Authorize(Roles = "Administrador,Vendedor,Consulta")]
     public class CustomersController : Controller
     {
         private readonly NorthwindContext _context;
@@ -25,32 +27,28 @@ namespace NorthwindWeb.Controllers
             int tamanio = 5;
 
             var clientes = _context.Customers
-            .Where(c => c.Country == "Brazil")
-            .OrderBy(c => c.City)
-            .ThenByDescending(c => c.CompanyName)
-            .Skip((pagina - 1) * tamanio)
-            .Take(tamanio);
+                .Where(c => c.Country == "Brazil")
+                .OrderBy(c => c.City)
+                .ThenByDescending(c => c.CompanyName)
+                .Skip((pagina - 1) * tamanio)
+                .Take(tamanio);
 
             return View(await clientes.ToListAsync());
         }
 
         public async Task<IActionResult> Details(string id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var customer = await _context.Customers
                 .FirstOrDefaultAsync(m => m.CustomerId == id);
-            if (customer == null)
-            {
-                return NotFound();
-            }
+
+            if (customer == null) return NotFound();
 
             return View(customer);
         }
 
+        [Authorize(Roles = "Administrador,Vendedor")]
         public IActionResult Create()
         {
             return View();
@@ -58,6 +56,7 @@ namespace NorthwindWeb.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrador,Vendedor")]
         public async Task<IActionResult> Create([Bind("CustomerId,CompanyName,ContactName,ContactTitle,Address,City,Region,PostalCode,Country,Phone,Fax")] Customer customer)
         {
             if (ModelState.IsValid)
@@ -69,29 +68,23 @@ namespace NorthwindWeb.Controllers
             return View(customer);
         }
 
+        [Authorize(Roles = "Administrador,Vendedor")]
         public async Task<IActionResult> Edit(string id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var customer = await _context.Customers.FindAsync(id);
-            if (customer == null)
-            {
-                return NotFound();
-            }
+            if (customer == null) return NotFound();
+
             return View(customer);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrador,Vendedor")]
         public async Task<IActionResult> Edit(string id, [Bind("CustomerId,CompanyName,ContactName,ContactTitle,Address,City,Region,PostalCode,Country,Phone,Fax")] Customer customer)
         {
-            if (id != customer.CustomerId)
-            {
-                return NotFound();
-            }
+            if (id != customer.CustomerId) return NotFound();
 
             if (ModelState.IsValid)
             {
@@ -102,46 +95,35 @@ namespace NorthwindWeb.Controllers
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!CustomerExists(customer.CustomerId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
+                    if (!CustomerExists(customer.CustomerId)) return NotFound();
+                    else throw;
                 }
                 return RedirectToAction(nameof(Index));
             }
             return View(customer);
         }
 
+        [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Delete(string id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var customer = await _context.Customers
                 .FirstOrDefaultAsync(m => m.CustomerId == id);
-            if (customer == null)
-            {
-                return NotFound();
-            }
+
+            if (customer == null) return NotFound();
 
             return View(customer);
         }
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> DeleteConfirmed(string id)
         {
             var customer = await _context.Customers.FindAsync(id);
             if (customer != null)
-            {
                 _context.Customers.Remove(customer);
-            }
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));

@@ -1,111 +1,70 @@
 @model IEnumerable<NorthwindWeb.Models.Product>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Productos";
 }
 
-<h1>Index</h1>
+<h2>Productos</h2>
 
-<div>
-    <p>
-    Total Products:@ViewBag.TotalProducts
-</p>
-<p>
-    Products with Stock:@ViewBag.ConStockProducts
-</p>
-<p>
-    Average Price:@ViewBag.PromedioBag
-</p>
+<div class="row mb-3">
+    <div class="col">Total: <strong>@ViewBag.TotalProducts</strong></div>
+    <div class="col">Con stock: <strong>@ViewBag.ConStockProducts</strong></div>
+    <div class="col">Precio promedio: <strong>@ViewBag.PromedioBag</strong></div>
 </div>
-<h5>Productos y categorías mediante Join</h5>
+
+<h5>Top 5 productos por nombre (Join con categorías)</h5>
 <ul class="list-group mb-4">
-    @foreach (var fila in
-        (IEnumerable<string>)ViewBag.ResultadoJoin)
+    @foreach (var fila in (IEnumerable<string>)ViewBag.ResultadoJoin)
     {
         <li class="list-group-item">@fila</li>
     }
 </ul>
-<p>
+
 @if (User.IsInRole("Administrador") || User.IsInRole("Vendedor"))
 {
-    <a asp-action="Create">Create New</a>
+    <p><a asp-action="Create" class="btn btn-primary btn-sm">+ Nuevo producto</a></p>
 }
-</p>
-<table class="table">
-    <thead>
+
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
         <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.ProductName)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.QuantityPerUnit)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.UnitPrice)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.UnitsInStock)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.UnitsOnOrder)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ReorderLevel)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Discontinued)
-            </th>
-            <th>
-                Categoría
-            </th>
-            <th>
-                Proveedor
-            </th>
+            <th>@Html.DisplayNameFor(m => m.ProductName)</th>
+            <th>@Html.DisplayNameFor(m => m.QuantityPerUnit)</th>
+            <th>@Html.DisplayNameFor(m => m.UnitPrice)</th>
+            <th>@Html.DisplayNameFor(m => m.UnitsInStock)</th>
+            <th>@Html.DisplayNameFor(m => m.UnitsOnOrder)</th>
+            <th>@Html.DisplayNameFor(m => m.ReorderLevel)</th>
+            <th>@Html.DisplayNameFor(m => m.Discontinued)</th>
+            <th>Categoría</th>
+            <th>Proveedor</th>
             <th></th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.ProductName)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.QuantityPerUnit)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.UnitPrice)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.UnitsInStock)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.UnitsOnOrder)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.ReorderLevel)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Discontinued)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Category.CategoryName)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Supplier.CompanyName)
-            </td>
-            <td>
-                @if(User.IsInRole("Administrador"))
-                {
-                    <a asp-action="Edit" asp-route-id="@item.ProductId">Edit</a><text> | </text>
-                }
-                <a asp-action="Details" asp-route-id="@item.ProductId">Details</a> |
-                @if(User.IsInRole("Administrador"))
-                {
-                    <a asp-action="Delete" asp-route-id="@item.ProductId">Delete</a>
-                }
-            </td>
-        </tr>
-}
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@Html.DisplayFor(m => item.ProductName)</td>
+                <td>@Html.DisplayFor(m => item.QuantityPerUnit)</td>
+                <td>@Html.DisplayFor(m => item.UnitPrice)</td>
+                <td>@Html.DisplayFor(m => item.UnitsInStock)</td>
+                <td>@Html.DisplayFor(m => item.UnitsOnOrder)</td>
+                <td>@Html.DisplayFor(m => item.ReorderLevel)</td>
+                <td>@Html.DisplayFor(m => item.Discontinued)</td>
+                <td>@Html.DisplayFor(m => item.Category.CategoryName)</td>
+                <td>@Html.DisplayFor(m => item.Supplier.CompanyName)</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-secondary">Detalles</a>
+                    @if (User.IsInRole("Administrador") || User.IsInRole("Vendedor"))
+                    {
+                        <a asp-action="Edit" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-warning">Editar</a>
+                    }
+                    @if (User.IsInRole("Administrador"))
+                    {
+                        <a asp-action="Delete" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                    }
+                </td>
+            </tr>
+        }
     </tbody>
 </table>

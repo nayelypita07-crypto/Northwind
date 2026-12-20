@@ -12,6 +12,7 @@ using NorthwindWeb.Services;
 
 namespace NorthwindWeb.Controllers
 {
+    [Authorize(Roles = "Administrador,Vendedor,Consulta")]
     public class OrdersController : Controller
     {
         private readonly NorthwindContext _context;
@@ -34,38 +35,36 @@ namespace NorthwindWeb.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var northwindContext = _context.Orders.Include(o => o.Customer).Include(o => o.Employee).Include(o => o.ShipViaNavigation);
+            var northwindContext = _context.Orders
+                .Include(o => o.Customer)
+                .Include(o => o.Employee)
+                .Include(o => o.ShipViaNavigation);
             return View(await northwindContext.ToListAsync());
         }
 
         public async Task<IActionResult> Details(short? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var order = await _context.Orders
                 .Include(o => o.Customer)
                 .Include(o => o.Employee)
                 .Include(o => o.ShipViaNavigation)
                 .FirstOrDefaultAsync(m => m.OrderId == id);
-            if (order == null)
-            {
-                return NotFound();
-            }
+
+            if (order == null) return NotFound();
 
             return View(order);
         }
 
-        [Authorize]
+        [Authorize(Roles = "Administrador,Vendedor")]
         public IActionResult Create()
         {
             CargarListas();
             return View();
         }
 
-        [Authorize]
+        [Authorize(Roles = "Administrador,Vendedor")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
@@ -102,30 +101,24 @@ namespace NorthwindWeb.Controllers
             return View(order);
         }
 
+        [Authorize(Roles = "Administrador,Vendedor")]
         public async Task<IActionResult> Edit(short? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var order = await _context.Orders.FindAsync(id);
-            if (order == null)
-            {
-                return NotFound();
-            }
+            if (order == null) return NotFound();
+
             CargarListas(order);
             return View(order);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrador,Vendedor")]
         public async Task<IActionResult> Edit(short id, [Bind("OrderId,CustomerId,EmployeeId,OrderDate,RequiredDate,ShippedDate,ShipVia,Freight,ShipName,ShipAddress,ShipCity,ShipRegion,ShipPostalCode,ShipCountry")] Order order)
         {
-            if (id != order.OrderId)
-            {
-                return NotFound();
-            }
+            if (id != order.OrderId) return NotFound();
 
             if (ModelState.IsValid)
             {
@@ -136,14 +129,8 @@ namespace NorthwindWeb.Controllers
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!OrderExists(order.OrderId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
+                    if (!OrderExists(order.OrderId)) return NotFound();
+                    else throw;
                 }
                 return RedirectToAction(nameof(Index));
             }
@@ -151,35 +138,30 @@ namespace NorthwindWeb.Controllers
             return View(order);
         }
 
+        [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> Delete(short? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var order = await _context.Orders
                 .Include(o => o.Customer)
                 .Include(o => o.Employee)
                 .Include(o => o.ShipViaNavigation)
                 .FirstOrDefaultAsync(m => m.OrderId == id);
-            if (order == null)
-            {
-                return NotFound();
-            }
+
+            if (order == null) return NotFound();
 
             return View(order);
         }
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrador")]
         public async Task<IActionResult> DeleteConfirmed(short id)
         {
             var order = await _context.Orders.FindAsync(id);
             if (order != null)
-            {
                 _context.Orders.Remove(order);
-            }
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));

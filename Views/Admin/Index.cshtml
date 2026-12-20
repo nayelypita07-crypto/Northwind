@@ -1,0 +1,66 @@
+@model IEnumerable<(Microsoft.AspNetCore.Identity.IdentityUser User, IList<string> Roles)>
+
+@{
+    ViewData["Title"] = "Administración de usuarios";
+    var allRoles = (IEnumerable<string>)ViewBag.AllRoles;
+}
+
+<h2>Administración de usuarios y roles</h2>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Correo electrónico</th>
+            <th>Roles actuales</th>
+            <th>Asignar rol</th>
+            <th>Quitar rol</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var (user, roles) in Model)
+        {
+            <tr>
+                <td>@user.Email</td>
+                <td>
+                    @if (roles.Any())
+                    {
+                        @string.Join(", ", roles)
+                    }
+                    else
+                    {
+                        <span class="text-muted">Sin rol</span>
+                    }
+                </td>
+                <td>
+                    <form asp-action="AsignarRol" method="post" class="d-flex gap-2">
+                        <input type="hidden" name="userId" value="@user.Id" />
+                        @Html.AntiForgeryToken()
+                        <select name="rol" class="form-select form-select-sm">
+                            @foreach (var r in allRoles)
+                            {
+                                <option value="@r">@r</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-success">Asignar</button>
+                    </form>
+                </td>
+                <td>
+                    <form asp-action="QuitarRol" method="post" class="d-flex gap-2">
+                        <input type="hidden" name="userId" value="@user.Id" />
+                        @Html.AntiForgeryToken()
+                        <select name="rol" class="form-select form-select-sm">
+                            @foreach (var r in roles)
+                            {
+                                <option value="@r">@r</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-danger"
+                                @(roles.Any() ? "" : "disabled")>
+                            Quitar
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
