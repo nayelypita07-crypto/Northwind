@@ -1,0 +1,172 @@
+﻿@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Iniciar sesión — Northwind";
+}
+
+<div class="container" style="max-width:900px;margin-top:2rem;">
+
+    <div class="text-center mb-4">
+        <h2 style="color:#10553D;">Northwind</h2>
+        <p class="text-muted">Ingrese con su cuenta para continuar</p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header py-3"
+                     style="background:#10553D;color:#fff;">
+                    <strong>🔑 Cuenta local</strong>
+                </div>
+                <div class="card-body p-4">
+
+                    <form id="account" method="post">
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger small" role="alert"></div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Email"
+                                   class="form-control"
+                                   autocomplete="username"
+                                   aria-required="true"
+                                   placeholder="correo@ejemplo.com" />
+                            <label asp-for="Input.Email" class="form-label">
+                                Correo electrónico
+                            </label>
+                            <span asp-validation-for="Input.Email"
+                                  class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Password"
+                                   class="form-control"
+                                   autocomplete="current-password"
+                                   aria-required="true"
+                                   placeholder="contraseña" />
+                            <label asp-for="Input.Password" class="form-label">
+                                Contraseña
+                            </label>
+                            <span asp-validation-for="Input.Password"
+                                  class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input"
+                                   asp-for="Input.RememberMe" />
+                            <label asp-for="Input.RememberMe"
+                                   class="form-check-label text-muted small">
+                                @Html.DisplayNameFor(m => m.Input.RememberMe)
+                            </label>
+                        </div>
+
+                        <button id="login-submit" type="submit"
+                                class="w-100 btn btn-lg mb-3"
+                                style="background:#10553D;color:#fff;">
+                            Iniciar sesión
+                        </button>
+
+                        <div class="d-flex flex-column gap-1 text-center">
+                            <a asp-page="./ForgotPassword"
+                               class="small" style="color:#10553D;">
+                                ¿Olvidó su contraseña?
+                            </a>
+                            <a asp-page="./Register"
+                               asp-route-returnUrl="@Model.ReturnUrl"
+                               class="small" style="color:#10553D;">
+                                Registrarse como nuevo usuario
+                            </a>
+                            <a asp-page="./ResendEmailConfirmation"
+                               class="small text-muted">
+                                Reenviar confirmación de correo
+                            </a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header py-3"
+                     style="background:#17734F;color:#fff;">
+                    <strong>🌐 Inicio de sesión externo</strong>
+                </div>
+                <div class="card-body p-4 d-flex flex-column
+                            justify-content-center align-items-center">
+
+                    @if ((Model.ExternalLogins?.Count ?? 0) == 0)
+                    {
+                        <div class="text-center text-muted">
+                            <div style="font-size:2rem;">⚙️</div>
+                            <p class="mt-2 small">
+                                No hay proveedores de autenticación externa
+                                configurados. Configure Google OAuth en
+                                <code>appsettings.json</code> o User Secrets.
+                            </p>
+                        </div>
+                    }
+                    else
+                    {
+                        <form id="external-account"
+                              asp-page="./ExternalLogin"
+                              asp-route-returnUrl="@Model.ReturnUrl"
+                              method="post"
+                              class="w-100">
+
+                            <p class="text-muted text-center small mb-3">
+                                Use su cuenta de un servicio externo para
+                                autenticarse en Northwind.
+                            </p>
+
+                            @foreach (var provider in Model.ExternalLogins!)
+                            {
+                                <button type="submit"
+                                        class="w-100 btn btn-lg btn-outline-dark mb-2
+                                               d-flex align-items-center
+                                               justify-content-center gap-2"
+                                        name="provider"
+                                        value="@provider.Name"
+                                        title="Iniciar sesión con @provider.DisplayName">
+
+                                    @if (provider.Name == "Google")
+                                    {
+                                        <svg width="20" height="20" viewBox="0 0 48 48"
+                                             xmlns="http://www.w3.org/2000/svg">
+                                            <path fill="#EA4335"
+                                                  d="M24 9.5c3.5 0 6.5 1.3 8.9 3.4l6.6-6.6C35.4 2.5 30 0 24 0 14.6 0 6.6 5.4 2.5 13.3l7.7 6C12.1 12.9 17.6 9.5 24 9.5z" />
+                                            <path fill="#4285F4"
+                                                  d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17z" />
+                                            <path fill="#FBBC05"
+                                                  d="M10.2 28.6A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.1.7-4.6l-7.7-6C.9 16.4 0 20.1 0 24s.9 7.6 2.5 10.6l7.7-6z" />
+                                            <path fill="#34A853"
+                                                  d="M24 48c6 0 11-2 14.7-5.4l-7.5-5.8c-2 1.4-4.6 2.2-7.2 2.2-6.4 0-11.9-3.4-14.8-8.4l-7.7 6C6.6 42.6 14.6 48 24 48z" />
+                                        </svg>
+                                    }
+
+                                    Continuar con @provider.DisplayName
+                                </button>
+                            }
+
+                        </form>
+
+                        <div class="alert alert-info small py-2 mt-3 w-100" role="alert">
+                            <strong>ℹ️</strong>
+                            Iniciar sesión con Google crea una cuenta de acceso
+                            básico. Los privilegios administrativos son asignados
+                            por el administrador del sistema.
+                        </div>
+                    }
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

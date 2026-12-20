@@ -1,0 +1,166 @@
+﻿@page
+@model EnableAuthenticatorModel
+@using QRCoder
+@{
+    ViewData["Title"]      = "Configurar autenticación multifactor (MFA)";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+
+    var qrBytes  = PngByteQRCodeHelper.GetQRCode(
+                       Model.AuthenticatorUri,
+                       QRCodeGenerator.ECCLevel.Q,
+                       8);
+    var qrBase64 = Convert.ToBase64String(qrBytes);
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+
+<div class="d-flex align-items-center mb-3">
+    <span style="font-size:2rem;margin-right:.6rem;">🔐</span>
+    <h3 class="mb-0" style="color:#10553D;">
+        @ViewData["Title"]
+    </h3>
+</div>
+
+<div class="alert alert-info" role="alert">
+    <strong>¿Qué es MFA?</strong>
+    La autenticación multifactor añade una segunda capa de seguridad.
+    Además de su contraseña, Northwind solicitará un código temporal
+    de 6 dígitos cada vez que inicie sesión.
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+
+        <ol class="list-group list-group-numbered list-group-flush">
+
+            <li class="list-group-item border-0 pb-4">
+                <div class="ms-2">
+                    <strong class="text-dark">Instale una aplicación autenticadora</strong>
+                    <p class="text-muted mt-1 mb-2">
+                        Descargue en su dispositivo móvil una aplicación compatible
+                        con el estándar TOTP (RFC 6238):
+                    </p>
+                    <ul class="mb-0">
+                        <li>
+                            <strong>Google Authenticator</strong> —
+                            <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2"
+                               target="_blank" rel="noopener">Android</a> |
+                            <a href="https://itunes.apple.com/us/app/google-authenticator/id388497605"
+                               target="_blank" rel="noopener">iOS</a>
+                        </li>
+                        <li>
+                            <strong>Microsoft Authenticator</strong> —
+                            <a href="https://go.microsoft.com/fwlink/?Linkid=825072"
+                               target="_blank" rel="noopener">Android</a> |
+                            <a href="https://go.microsoft.com/fwlink/?Linkid=825073"
+                               target="_blank" rel="noopener">iOS</a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
+            <li class="list-group-item border-0 pb-4">
+                <div class="ms-2">
+                    <strong class="text-dark">
+                        Escanee el código QR o introduzca la clave manualmente
+                    </strong>
+                    <p class="text-muted mt-1">
+                        Abra la aplicación autenticadora y use la opción
+                        <em>"Agregar cuenta"</em> o <em>"Escanear QR"</em>.
+                    </p>
+
+                    <div class="text-center my-3">
+                        <img src="data:image/png;base64,@qrBase64"
+                             alt="Código QR para vincular Northwind con su autenticador"
+                             width="220" height="220"
+                             style="border:6px solid #10553D;border-radius:8px;" />
+                        <p class="text-muted mt-2" style="font-size:.85rem;">
+                            Escanee este código con su aplicación autenticadora
+                        </p>
+                    </div>
+
+                    <div class="alert alert-secondary py-2">
+                        <small class="text-muted d-block mb-1">
+                            ¿No puede escanear el QR? Introduzca esta clave manualmente:
+                        </small>
+                        <kbd class="fs-6 d-block text-center py-1" id="sharedKey">
+                            @Model.SharedKey
+                        </kbd>
+                        <div class="text-end mt-1">
+                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                    onclick="copiarClave()">
+                                📋 Copiar clave
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning py-2">
+                        <small>
+                            <strong>⚠️ Importante:</strong>
+                            No comparta esta clave ni el código QR con nadie.
+                            Quien los posea puede generar códigos válidos
+                            para su cuenta. Si sospecha que fueron comprometidos,
+                            restablezca el autenticador desde esta misma sección.
+                        </small>
+                    </div>
+                </div>
+            </li>
+
+            <li class="list-group-item border-0">
+                <div class="ms-2">
+                    <strong class="text-dark">
+                        Verifique el código generado por la aplicación
+                    </strong>
+                    <p class="text-muted mt-1">
+                        La app autenticadora mostrará un código de
+                        <strong>6 dígitos</strong> que cambia cada 30 segundos.
+                        Introdúzcalo a continuación para confirmar la vinculación.
+                    </p>
+
+                    <div class="row">
+                        <div class="col-md-5">
+                            <form id="send-code" method="post">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="Input.Code"
+                                           class="form-control"
+                                           autocomplete="off"
+                                           placeholder=""
+                                           inputmode="numeric"
+                                           maxlength="7"
+                                           style="letter-spacing:.4rem;
+                                                  font-size:1.4rem;
+                                                  text-align:center;" />
+                                    <label asp-for="Input.Code" class="form-label">
+                                        Código de verificación (6 dígitos)
+                                    </label>
+                                    <span asp-validation-for="Input.Code"
+                                          class="text-danger small"></span>
+                                </div>
+                                <div asp-validation-summary="ModelOnly"
+                                     class="text-danger small" role="alert"></div>
+                                <button type="submit"
+                                        class="w-100 btn btn-lg"
+                                        style="background:#10553D;color:#fff;">
+                                    ✅ Verificar y activar MFA
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </li>
+
+        </ol>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function copiarClave() {
+            var texto = document.getElementById('sharedKey').innerText.trim();
+            navigator.clipboard.writeText(texto).then(function () {
+                alert('Clave copiada al portapapeles.');
+            });
+        }
+    </script>
+}

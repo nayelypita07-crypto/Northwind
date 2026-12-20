@@ -1,0 +1,128 @@
+﻿@* ============================================================
+   ShowRecoveryCodes.cshtml
+   ------------------------------------------------------------
+   Muestra los códigos de recuperación de MFA al usuario.
+   
+   Estos códigos se generan UNA SOLA VEZ (al activar 2FA) y
+   no se pueden recuperar después. Cada código:
+     - Es de un solo uso: se invalida tras utilizarse.
+     - Permite acceder a la cuenta cuando el dispositivo
+       autenticador no está disponible.
+     - Se almacena hasheado en la tabla AspNetUserTokens
+       (no en texto plano).
+   
+   El usuario DEBE guardarlos en un lugar seguro (gestor de
+   contraseñas, impresión en papel en lugar seguro, etc.).
+   ============================================================ *@
+
+@page
+@model ShowRecoveryCodesModel
+@{
+    ViewData["Title"]      = "Códigos de recuperación MFA";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+
+<!-- ── Cabecera ──────────────────────────────────────────────────── -->
+<div class="d-flex align-items-center mb-3">
+    <span style="font-size:2rem;margin-right:.6rem;">🗝️</span>
+    <h3 class="mb-0" style="color:#10553D;">
+        @ViewData["Title"]
+    </h3>
+</div>
+
+<!-- ── Alerta crítica ─────────────────────────────────────────────── -->
+<div class="alert alert-danger d-flex align-items-start" role="alert">
+    <span style="font-size:1.5rem;margin-right:.5rem;">⚠️</span>
+    <div>
+        <strong>Acción requerida: guarde estos códigos ahora.</strong>
+        <ul class="mb-0 mt-1">
+            <li>
+                Estos códigos se muestran <strong>una sola vez</strong>.
+                No se pueden recuperar después de cerrar esta página.
+            </li>
+            <li>
+                Si pierde su dispositivo autenticador y no tiene estos
+                códigos, <strong>perderá el acceso a su cuenta</strong>.
+            </li>
+            <li>
+                Cada código es de <strong>un solo uso</strong>; una vez
+                empleado queda invalidado automáticamente.
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- ── Tarjeta con los códigos ──────────────────────────────────── -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header py-3" style="background:#10553D;color:#fff;">
+        <strong>Sus códigos de recuperación</strong>
+    </div>
+    <div class="card-body p-4">
+
+        <div class="row">
+            @for (var i = 0; i < Model.RecoveryCodes.Length; i += 2)
+            {
+                <!-- Se presentan dos códigos por fila para facilitar la lectura -->
+                <div class="col-6 col-md-4 mb-2">
+                    <code class="d-block p-2 text-center rounded"
+                          style="background:#f0f7f3;
+                                 border:1px solid #c3ddd2;
+                                 font-size:1.1rem;
+                                 letter-spacing:.1rem;">
+                        @Model.RecoveryCodes[i]
+                    </code>
+                </div>
+                @if (i + 1 < Model.RecoveryCodes.Length)
+                {
+                    <div class="col-6 col-md-4 mb-2">
+                        <code class="d-block p-2 text-center rounded"
+                              style="background:#f0f7f3;
+                                     border:1px solid #c3ddd2;
+                                     font-size:1.1rem;
+                                     letter-spacing:.1rem;">
+                            @Model.RecoveryCodes[i + 1]
+                        </code>
+                    </div>
+                }
+            }
+        </div>
+
+        <!-- Botón para imprimir/descargar -->
+        <div class="mt-3 d-flex gap-2">
+            <button onclick="window.print()"
+                    class="btn btn-outline-secondary btn-sm">
+                🖨️ Imprimir
+            </button>
+            <a asp-page="./GenerateRecoveryCodes"
+               class="btn btn-outline-warning btn-sm">
+                🔄 Regenerar nuevos códigos
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<!-- ── Instrucciones de uso ───────────────────────────────────────── -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h5 style="color:#10553D;">¿Cómo usar un código de recuperación?</h5>
+        <ol class="text-muted">
+            <li>
+                En la página de inicio de sesión de dos factores, haga clic en
+                <em>"Iniciar sesión con código de recuperación"</em>.
+            </li>
+            <li>Introduzca uno de los códigos listados arriba (con o sin guión).</li>
+            <li>
+                El sistema lo validará y lo invalidará inmediatamente para
+                evitar reutilización.
+            </li>
+            <li>
+                Una vez dentro, vaya a
+                <strong>Gestionar cuenta → Autenticación de dos factores</strong>
+                y vuelva a vincular su autenticador.
+            </li>
+        </ol>
+    </div>
+</div>

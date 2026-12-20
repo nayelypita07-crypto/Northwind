@@ -1,0 +1,85 @@
+﻿@page
+@model LoginWith2faModel
+@{
+    ViewData["Title"] = "Verificación en dos pasos";
+}
+
+<div class="container" style="max-width:480px;margin-top:3rem;">
+
+    <div class="text-center mb-4">
+        <div style="font-size:3rem;">🔐</div>
+        <h2 style="color:#10553D;">@ViewData["Title"]</h2>
+        <p class="text-muted">
+            Su inicio de sesión está protegido con autenticación de
+            dos factores. Ingrese el código de su aplicación autenticadora.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+                <input asp-for="RememberMe" type="hidden" />
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger small" role="alert"></div>
+
+                <div class="form-floating mb-4">
+                    <input asp-for="Input.TwoFactorCode"
+                           class="form-control"
+                           autocomplete="off"
+                           placeholder=""
+                           inputmode="numeric"
+                           maxlength="7"
+                           style="letter-spacing:.6rem;
+                                  font-size:1.6rem;
+                                  text-align:center;" />
+                    <label asp-for="Input.TwoFactorCode" class="form-label">
+                        Código de autenticación (6 dígitos)
+                    </label>
+                    <span asp-validation-for="Input.TwoFactorCode"
+                          class="text-danger small d-block mt-1"></span>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input asp-for="Input.RememberMachine"
+                           class="form-check-input" />
+                    <label asp-for="Input.RememberMachine"
+                           class="form-check-label text-muted small">
+                        Recordar este dispositivo (no volver a pedir el código aquí)
+                    </label>
+                </div>
+
+                <button type="submit"
+                        class="w-100 btn btn-lg"
+                        style="background:#10553D;color:#fff;">
+                    ✅ Verificar e iniciar sesión
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    <div class="text-center mt-3">
+        <p class="text-muted small">
+            ¿No tiene acceso a su dispositivo autenticador?<br/>
+            Puede iniciar sesión con un
+            <a asp-page="./LoginWithRecoveryCode"
+               asp-route-returnUrl="@Model.ReturnUrl"
+               style="color:#10553D;">
+                código de recuperación
+            </a>.
+        </p>
+    </div>
+
+    <div class="alert alert-secondary mt-3 small">
+        <strong>Recuerde:</strong>
+        Los códigos cambian cada 30 segundos. Si el código ha expirado
+        (desapareció de la pantalla), espere al siguiente antes de enviarlo.
+        Los códigos son de un solo uso dentro de cada intervalo.
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

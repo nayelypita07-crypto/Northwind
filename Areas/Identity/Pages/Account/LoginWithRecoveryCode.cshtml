@@ -1,0 +1,66 @@
+﻿@page
+@model LoginWithRecoveryCodeModel
+@{
+    ViewData["Title"] = "Acceso con código de recuperación";
+}
+
+<div class="container" style="max-width:480px;margin-top:3rem;">
+
+    <div class="text-center mb-4">
+        <div style="font-size:3rem;">🗝️</div>
+        <h2 style="color:#10553D;">@ViewData["Title"]</h2>
+        <p class="text-muted">
+            Ha solicitado iniciar sesión con un código de recuperación.
+            Este acceso no quedará recordado como dispositivo de confianza
+            hasta que configure nuevamente su autenticador o desactive el 2FA.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <form method="post">
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger small" role="alert"></div>
+
+                <div class="form-floating mb-4">
+                    <input asp-for="Input.RecoveryCode"
+                           class="form-control"
+                           autocomplete="off"
+                           placeholder=""
+                           style="letter-spacing:.15rem;font-size:1.1rem;" />
+                    <label asp-for="Input.RecoveryCode" class="form-label">
+                        Código de recuperación
+                    </label>
+                    <span asp-validation-for="Input.RecoveryCode"
+                          class="text-danger small"></span>
+                </div>
+
+                <button type="submit"
+                        class="w-100 btn btn-lg"
+                        style="background:#10553D;color:#fff;">
+                    🗝️ Iniciar sesión
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    <div class="alert alert-secondary mt-3 small">
+        <strong>Recuerde:</strong>
+        Cada código de recuperación es de <strong>un solo uso</strong>.
+        Una vez utilizado quedará invalidado. Si ha agotado todos sus
+        códigos, deberá contactar al administrador del sistema.
+    </div>
+
+    <div class="text-center mt-2">
+        <a asp-page="./Login" class="small" style="color:#10553D;">
+            ← Volver al inicio de sesión
+        </a>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

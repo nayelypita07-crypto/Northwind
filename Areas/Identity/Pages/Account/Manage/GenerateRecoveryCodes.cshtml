@@ -1,0 +1,80 @@
+﻿@* ============================================================
+   GenerateRecoveryCodes.cshtml
+   ------------------------------------------------------------
+   Página de confirmación antes de regenerar los códigos de
+   recuperación de MFA.
+
+   Al confirmar, Identity genera un nuevo conjunto de 10 códigos
+   e INVALIDA todos los anteriores. Los nuevos se muestran en
+   ShowRecoveryCodes.cshtml inmediatamente después.
+
+   Importante: regenerar los códigos NO cambia la clave TOTP
+   almacenada en la app autenticadora. El autenticador sigue
+   funcionando con normalidad. Solo los códigos de emergencia
+   cambian.
+   ============================================================ *@
+
+@page
+@model GenerateRecoveryCodesModel
+@{
+    ViewData["Title"]      = "Regenerar códigos de recuperación (2FA)";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+
+<!-- ── Cabecera ──────────────────────────────────────────────────── -->
+<div class="d-flex align-items-center mb-3">
+    <span style="font-size:2rem;margin-right:.6rem;">🔄</span>
+    <h3 class="mb-0" style="color:#10553D;">
+        @ViewData["Title"]
+    </h3>
+</div>
+
+<!-- ── Advertencias ──────────────────────────────────────────────── -->
+<div class="alert alert-warning d-flex align-items-start" role="alert">
+    <span style="font-size:1.5rem;margin-right:.5rem;">⚠️</span>
+    <div>
+        <p class="mb-2">
+            <strong>Guarde los nuevos códigos en un lugar seguro.</strong>
+        </p>
+        <ul class="mb-0">
+            <li>
+                Si pierde su dispositivo y no dispone de los códigos de
+                recuperación, <strong>perderá el acceso a su cuenta</strong>.
+            </li>
+            <li>
+                Generar nuevos códigos <strong>invalida todos los anteriores</strong>.
+                Cualquier código que haya guardado previamente dejará de funcionar.
+            </li>
+            <li>
+                Regenerar los códigos <strong>no afecta</strong> a la clave
+                configurada en su app autenticadora. Si también desea cambiar
+                esa clave, use la opción
+                <a asp-page="./ResetAuthenticator" style="color:#10553D;">
+                    Restablecer autenticador
+                </a>.
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- ── Formulario de confirmación ───────────────────────────────── -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <p class="text-muted mb-3">
+            Al confirmar se generará un nuevo conjunto de <strong>10 códigos</strong>
+            de recuperación de un solo uso. Se mostrarán una única vez en la
+            siguiente pantalla.
+        </p>
+        <form method="post">
+            <button class="btn btn-warning" type="submit">
+                🔄 Generar nuevos códigos de recuperación
+            </button>
+            <a asp-page="./TwoFactorAuthentication"
+               class="btn btn-outline-secondary ms-2">
+                Cancelar
+            </a>
+        </form>
+    </div>
+</div>

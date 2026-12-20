@@ -1,0 +1,81 @@
+﻿@page
+@model ExternalLoginModel
+@{
+    ViewData["Title"] = "Registrar cuenta con " + Model.ProviderDisplayName;
+}
+
+<div class="container" style="max-width:500px;margin-top:3rem;">
+
+    <div class="text-center mb-4">
+        <div style="font-size:3rem;">🔗</div>
+        <h2 style="color:#10553D;">@ViewData["Title"]</h2>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <div class="alert alert-success d-flex align-items-start" role="alert">
+                <span style="font-size:1.3rem;margin-right:.5rem;">✅</span>
+                <div>
+                    <strong>
+                        Se ha autenticado correctamente con
+                        @Model.ProviderDisplayName.
+                    </strong>
+                    <p class="mb-0 mt-1 small text-muted">
+                        Para completar el registro en Northwind, confirme
+                        su dirección de correo electrónico a continuación.
+                    </p>
+                </div>
+            </div>
+
+            <form asp-page-handler="Confirmation"
+                  asp-route-returnUrl="@Model.ReturnUrl"
+                  method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger small" role="alert"></div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Email"
+                           class="form-control"
+                           autocomplete="email"
+                           placeholder="nombre@ejemplo.com" />
+                    <label asp-for="Input.Email" class="form-label">
+                        Correo electrónico
+                    </label>
+                    <span asp-validation-for="Input.Email"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="alert alert-info small py-2 mb-3" role="alert">
+                    <strong>ℹ️ Información de acceso:</strong>
+                    La cuenta registrada con @Model.ProviderDisplayName
+                    tendrá acceso básico a Northwind. Los privilegios
+                    administrativos son asignados independientemente por
+                    el administrador del sistema.
+                </div>
+
+                <button type="submit"
+                        class="w-100 btn btn-lg"
+                        style="background:#10553D;color:#fff;">
+                    Registrar y continuar
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+    <div class="text-center mt-3">
+        <a asp-page="./Login"
+           class="text-muted small"
+           style="color:#10553D !important;">
+            ← Volver al inicio de sesión
+        </a>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

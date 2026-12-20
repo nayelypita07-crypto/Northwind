@@ -1,0 +1,80 @@
+﻿@* ============================================================
+   Disable2fa.cshtml
+   ------------------------------------------------------------
+   Página de confirmación antes de desactivar el 2FA.
+
+   Esta acción:
+     - Desactiva la exigencia del segundo factor al iniciar sesión.
+     - NO elimina la clave TOTP del autenticador. Si el usuario
+       desea volver a activar el 2FA, puede escanear el QR
+       existente o generar uno nuevo desde EnableAuthenticator.
+     - NO invalida los códigos de recuperación existentes.
+
+   Para eliminar la clave por completo (p. ej., ante un
+   dispositivo robado), usar ResetAuthenticator.cshtml.
+   ============================================================ *@
+
+@page
+@model Disable2faModel
+@{
+    ViewData["Title"]      = "Desactivar autenticación de dos factores (2FA)";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+
+<!-- ── Cabecera ──────────────────────────────────────────────────── -->
+<div class="d-flex align-items-center mb-3">
+    <span style="font-size:2rem;margin-right:.6rem;">🔓</span>
+    <h3 class="mb-0" style="color:#10553D;">
+        @ViewData["Title"]
+    </h3>
+</div>
+
+<!-- ── Advertencia ───────────────────────────────────────────────── -->
+<div class="alert alert-warning d-flex align-items-start" role="alert">
+    <span style="font-size:1.5rem;margin-right:.5rem;">⚠️</span>
+    <div>
+        <p class="mb-2">
+            <strong>Esta acción solo desactiva el 2FA.</strong>
+        </p>
+        <ul class="mb-0">
+            <li>
+                Desactivar el 2FA reduce la seguridad de su cuenta.
+                Cualquier persona que conozca su contraseña podrá
+                iniciar sesión sin necesitar el código del autenticador.
+            </li>
+            <li>
+                La clave configurada en su app autenticadora
+                <strong>no se elimina</strong>. Si reactiva el 2FA
+                más adelante, puede volver a usarla o configurar una nueva.
+            </li>
+            <li>
+                Si desea cambiar también la clave del autenticador (por
+                ejemplo, ante un dispositivo perdido), use
+                <a asp-page="./ResetAuthenticator" style="color:#856404;">
+                    Restablecer autenticador
+                </a>.
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- ── Formulario de confirmación ───────────────────────────────── -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <p class="text-muted mb-3">
+            Al confirmar, el inicio de sesión en Northwind solo
+            requerirá su contraseña hasta que vuelva a activar el 2FA.
+        </p>
+        <form method="post">
+            <button class="btn btn-danger" type="submit">
+                🔓 Desactivar 2FA
+            </button>
+            <a asp-page="./TwoFactorAuthentication"
+               class="btn btn-outline-secondary ms-2">
+                Cancelar
+            </a>
+        </form>
+    </div>
+</div>

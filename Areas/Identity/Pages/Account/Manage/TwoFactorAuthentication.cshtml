@@ -1,0 +1,211 @@
+﻿@* ============================================================
+   TwoFactorAuthentication.cshtml
+   ------------------------------------------------------------
+   Panel de gestión de Autenticación de Dos Factores (2FA).
+   
+   Muestra el estado actual del 2FA del usuario y ofrece
+   acciones según ese estado:
+     - Sin autenticador:    botón para agregar la app.
+     - Con autenticador:    opciones de desactivar, resetear
+                            y regenerar códigos de recuperación.
+   
+   Los códigos de recuperación son códigos de un solo uso
+   que permiten acceder a la cuenta si se pierde el dispositivo
+   autenticador. Se generan 10 cuando se activa el 2FA.
+   ============================================================ *@
+
+@page
+@using Microsoft.AspNetCore.Http.Features
+@model TwoFactorAuthenticationModel
+@{
+    ViewData["Title"]      = "Autenticación de dos factores (2FA)";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+
+    @* Verificar si las cookies de seguimiento están aceptadas.
+       Sin ellas Identity no puede emitir la cookie "recordar dispositivo". *@
+    var consentFeature = HttpContext.Features.Get<ITrackingConsentFeature>();
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+
+<!-- ── Cabecera ──────────────────────────────────────────────────── -->
+<div class="d-flex align-items-center mb-3">
+    <span style="font-size:2rem;margin-right:.6rem;">🔐</span>
+    <h3 class="mb-0" style="color:#10553D;">
+        @ViewData["Title"]
+    </h3>
+</div>
+
+@if (consentFeature?.CanTrack ?? true)
+{
+    @* ── Alertas según cantidad de códigos de recuperación ────────── *@
+    @if (Model.Is2faEnabled)
+    {
+        @if (Model.RecoveryCodesLeft == 0)
+        {
+            <!-- Sin códigos de recuperación: situación crítica -->
+            <div class="alert alert-danger d-flex align-items-start" role="alert">
+                <span style="font-size:1.5rem;margin-right:.5rem;">🚨</span>
+                <div>
+                    <strong>No le quedan códigos de recuperación.</strong>
+                    <p class="mb-0">
+                        Si pierde el acceso a su dispositivo autenticador no podrá
+                        iniciar sesión. Genere nuevos códigos de inmediato.
+                    </p>
+                    <a asp-page="./GenerateRecoveryCodes"
+                       class="btn btn-danger btn-sm mt-2">
+                        Generar nuevos códigos de recuperación
+                    </a>
+                </div>
+            </div>
+        }
+        else if (Model.RecoveryCodesLeft == 1)
+        {
+            <div class="alert alert-danger" role="alert">
+                <strong>⚠️ Le queda solo 1 código de recuperación.</strong>
+                Se recomienda
+                <a asp-page="./GenerateRecoveryCodes">generar un nuevo conjunto</a>
+                antes de que lo utilice.
+            </div>
+        }
+        else if (Model.RecoveryCodesLeft <= 3)
+        {
+            <div class="alert alert-warning" role="alert">
+                <strong>Atención:</strong>
+                Le quedan <strong>@Model.RecoveryCodesLeft</strong>
+                códigos de recuperación.
+                Considere
+                <a asp-page="./GenerateRecoveryCodes">generar un nuevo conjunto</a>.
+            </div>
+        }
+    }
+
+    <!-- ── Estado actual del 2FA ─────────────────────────────────── -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="card-title" style="color:#10553D;">
+                Estado del segundo factor
+            </h5>
+
+            <div class="d-flex align-items-center mb-3">
+                @if (Model.Is2faEnabled)
+                {
+                    <span class="badge fs-6 me-2"
+                          style="background:#17734F;">✅ Activo</span>
+                    <span class="text-muted small">
+                        Su cuenta está protegida con un segundo factor de autenticación.
+                    </span>
+                }
+                else
+                {
+                    <span class="badge fs-6 me-2 bg-secondary">❌ Inactivo</span>
+                    <span class="text-muted small">
+                        Active MFA para aumentar la seguridad de su cuenta.
+                    </span>
+                }
+            </div>
+
+            @if (Model.Is2faEnabled)
+            {
+                <!-- Acciones disponibles cuando 2FA está activo -->
+                <div class="d-flex flex-wrap gap-2">
+
+                    @if (Model.IsMachineRemembered)
+                    {
+                        <!-- "Recordar dispositivo" está activo: ofrece olvidarlo -->
+                        <form method="post">
+                            <button type="submit" class="btn btn-outline-secondary">
+                                🖥️ Olvidar este navegador
+                            </button>
+                        </form>
+                    }
+
+                    <!-- Desactivar 2FA (requiere confirmación en la siguiente página) -->
+                    <a asp-page="./Disable2fa"
+                       class="btn btn-outline-danger">
+                        🔓 Desactivar 2FA
+                    </a>
+
+                    <!-- Regenerar códigos de recuperación -->
+                    <a asp-page="./GenerateRecoveryCodes"
+                       class="btn btn-outline-warning">
+                        🔄 Regenerar códigos de recuperación
+                    </a>
+
+                </div>
+
+                <!-- Información de códigos de recuperación restantes -->
+                @if (Model.RecoveryCodesLeft > 0)
+                {
+                    <div class="mt-3 text-muted small">
+                        Tiene <strong>@Model.RecoveryCodesLeft</strong>
+                        código(s) de recuperación disponible(s).
+                        Guárdelos en un lugar seguro; cada uno es de un solo uso.
+                    </div>
+                }
+            }
+
+        </div>
+    </div>
+
+    <!-- ── Sección de la aplicación autenticadora ─────────────────── -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <h5 class="card-title" style="color:#10553D;">
+                📱 Aplicación autenticadora (TOTP)
+            </h5>
+            <p class="text-muted small">
+                El estándar TOTP (RFC 6238) genera códigos de 6 dígitos
+                válidos por 30 segundos a partir de una clave compartida
+                y la hora actual. No requiere conexión a internet.
+            </p>
+
+            @if (!Model.HasAuthenticator)
+            {
+                <!-- Sin autenticador vinculado -->
+                <a asp-page="./EnableAuthenticator"
+                   class="btn"
+                   style="background:#10553D;color:#fff;">
+                    ➕ Agregar aplicación autenticadora
+                </a>
+            }
+            else
+            {
+                <!-- Con autenticador ya vinculado -->
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-page="./EnableAuthenticator"
+                       class="btn"
+                       style="background:#10553D;color:#fff;">
+                        ⚙️ Reconfigurar autenticador
+                    </a>
+                    <a asp-page="./ResetAuthenticator"
+                       class="btn btn-outline-secondary">
+                        🔁 Restablecer autenticador
+                    </a>
+                </div>
+                <div class="mt-2 text-muted small">
+                    ⚠️ Restablecer el autenticador invalidará la clave compartida actual.
+                    Deberá vincular nuevamente su aplicación móvil con el nuevo QR.
+                </div>
+            }
+
+        </div>
+    </div>
+}
+else
+{
+    <!-- Sin cookies aceptadas: Identity no puede gestionar 2FA -->
+    <div class="alert alert-danger" role="alert">
+        <strong>🍪 Política de privacidad no aceptada.</strong>
+        <p class="mb-0">
+            Debe aceptar la política de privacidad y cookies antes de
+            configurar la autenticación de dos factores.
+        </p>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

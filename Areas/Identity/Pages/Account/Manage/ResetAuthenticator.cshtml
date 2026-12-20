@@ -1,0 +1,91 @@
+﻿@* ============================================================
+   ResetAuthenticator.cshtml
+   ------------------------------------------------------------
+   Restablece la clave compartida TOTP del autenticador.
+
+   Efecto de esta acción:
+     - Identity genera una NUEVA clave secreta TOTP.
+     - La clave anterior queda invalidada de inmediato.
+     - La app autenticadora actual (Google/Microsoft Authenticator)
+       deja de generar códigos válidos.
+     - El 2FA queda DESACTIVADO hasta que el usuario vincule
+       nuevamente su autenticador con el nuevo código QR.
+
+   Cuándo usar esta opción:
+     - El dispositivo autenticador fue robado o extraviado.
+     - Se sospecha que la clave fue comprometida.
+     - El usuario desea cambiar de aplicación autenticadora.
+
+   Después de restablecer, el usuario debe volver a
+   EnableAuthenticator.cshtml para escanear el nuevo QR.
+   ============================================================ *@
+
+@page
+@model ResetAuthenticatorModel
+@{
+    ViewData["Title"]      = "Restablecer clave del autenticador";
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+
+<!-- ── Cabecera ──────────────────────────────────────────────────── -->
+<div class="d-flex align-items-center mb-3">
+    <span style="font-size:2rem;margin-right:.6rem;">🔁</span>
+    <h3 class="mb-0" style="color:#10553D;">
+        @ViewData["Title"]
+    </h3>
+</div>
+
+<!-- ── Advertencia ───────────────────────────────────────────────── -->
+<div class="alert alert-danger d-flex align-items-start" role="alert">
+    <span style="font-size:1.5rem;margin-right:.5rem;">🚨</span>
+    <div>
+        <p class="mb-2">
+            <strong>
+                Si restablece la clave, su aplicación autenticadora
+                dejará de funcionar inmediatamente.
+            </strong>
+        </p>
+        <ul class="mb-0">
+            <li>
+                El 2FA quedará <strong>desactivado</strong> hasta que
+                escanee el nuevo código QR con su aplicación autenticadora.
+            </li>
+            <li>
+                Si no completa la nueva configuración, podría quedar
+                sin acceso a su cuenta. Tenga a mano sus
+                <a asp-page="./ShowRecoveryCodes" style="color:#721c24;">
+                    códigos de recuperación
+                </a>
+                antes de continuar.
+            </li>
+            <li>
+                Esta acción no afecta a sus códigos de recuperación
+                existentes.
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- ── Formulario de confirmación ───────────────────────────────── -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <p class="text-muted mb-3">
+            Al confirmar, se generará una nueva clave TOTP y deberá
+            vincular nuevamente su aplicación autenticadora escaneando
+            el nuevo código QR.
+        </p>
+        <form id="reset-authenticator-form" method="post">
+            <button id="reset-authenticator-button"
+                    class="btn btn-danger"
+                    type="submit">
+                🔁 Restablecer clave del autenticador
+            </button>
+            <a asp-page="./TwoFactorAuthentication"
+               class="btn btn-outline-secondary ms-2">
+                Cancelar
+            </a>
+        </form>
+    </div>
+</div>

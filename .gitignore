@@ -1,0 +1,17 @@
+# Build output
+bin/
+obj/
+
+# IDE and editor folders
+.vs/
+.idea/
+*.user
+*.suo
+
+# User Secrets (never commit)
+secrets.json
+appsettings.*.local.json
+
+# OS metadata
+.DS_Store
+Thumbs.db
