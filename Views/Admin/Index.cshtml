@@ -7,6 +7,15 @@
 
 <h2>Administración de usuarios y roles</h2>
 
+@if (TempData["Mensaje"] is string mensajeOk)
+{
+    <div class="alert alert-success">@mensajeOk</div>
+}
+@if (TempData["Error"] is string mensajeError)
+{
+    <div class="alert alert-danger">@mensajeError</div>
+}
+
 <table class="table table-bordered table-hover">
     <thead class="table-dark">
         <tr>

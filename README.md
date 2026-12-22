@@ -21,7 +21,9 @@ Aplicación web de gestión empresarial basada en la base de datos clásica Nort
 - Autenticación de dos factores (MFA) con TOTP
 - Códigos de recuperación para acceso de emergencia
 - Notificación automática por correo al registrar un pedido
-- Roles: Administrador y Vendedor
+- Roles: Administrador, Vendedor, Cliente y Consulta (autorización basada en roles)
+- Panel /Admin para asignar y retirar roles (solo Administrador)
+- Publicación local en IIS (ver informe técnico)
 - Seed automático del usuario administrador al iniciar en Development
 
 ## Requisitos previos
@@ -48,6 +50,11 @@ dotnet user-secrets set "BootstrapAdmin:Password" "<contraseña-admin>"
 
 # Usuario vendedor demo
 dotnet user-secrets set "DemoSeller:Email" "<correo-vendedor>"
+dotnet user-secrets set "DemoSeller:Password" "<clave-vendedor>"
+dotnet user-secrets set "DemoCliente:Email" "<correo-cliente>"
+dotnet user-secrets set "DemoCliente:Password" "<clave-cliente>"
+dotnet user-secrets set "DemoConsulta:Email" "<correo-consulta>"
+dotnet user-secrets set "DemoConsulta:Password" "<clave-consulta>"
 
 # Google OAuth 2.0
 dotnet user-secrets set "Authentication:Google:ClientId"     "<client-id>"

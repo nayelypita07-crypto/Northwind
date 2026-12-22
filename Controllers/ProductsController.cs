@@ -11,7 +11,7 @@ using NorthwindWeb.Models;
 
 namespace NorthwindWeb.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Administrador,Vendedor,Cliente,Consulta")]
     public class ProductsController : Controller
     {
         private readonly NorthwindContext _context;

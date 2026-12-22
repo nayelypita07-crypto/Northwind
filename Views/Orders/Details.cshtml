@@ -1,96 +1,64 @@
 @model NorthwindWeb.Models.Order
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Detalle del pedido";
 }
 
-<h1>Details</h1>
+<h2>Detalle del pedido</h2>
 
-<div>
-    <h4>Order</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.OrderDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.OrderDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.RequiredDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.RequiredDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ShippedDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ShippedDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Freight)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Freight)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ShipName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ShipName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ShipAddress)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ShipAddress)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ShipCity)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ShipCity)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ShipRegion)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ShipRegion)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ShipPostalCode)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ShipPostalCode)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ShipCountry)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ShipCountry)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Customer)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Customer.CustomerId)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Employee)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Employee.EmployeeId)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ShipViaNavigation)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ShipViaNavigation.ShipperId)
-        </dd>
-    </dl>
+<div class="card border-0 shadow-sm" style="max-width:650px;">
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.OrderDate)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.OrderDate)</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.RequiredDate)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.RequiredDate)</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.ShippedDate)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.ShippedDate)</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Freight)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.Freight)</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.ShipName)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.ShipName)</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.ShipAddress)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.ShipAddress)</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.ShipCity)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.ShipCity)</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.ShipRegion)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.ShipRegion)</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.ShipPostalCode)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.ShipPostalCode)</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.ShipCountry)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.ShipCountry)</dd>
+
+            <dt class="col-sm-4">Cliente</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.Customer.CompanyName)</dd>
+
+            <dt class="col-sm-4">Empleado</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.Employee.FirstName)</dd>
+
+            <dt class="col-sm-4">Transportista</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.ShipViaNavigation.CompanyName)</dd>
+        </dl>
+    </div>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.OrderId">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+
+<div class="mt-3 d-flex gap-2">
+    @if (User.IsInRole("Administrador") || User.IsInRole("Vendedor"))
+    {
+        <a asp-action="Edit" asp-route-id="@Model?.OrderId" class="btn btn-warning btn-sm">Editar</a>
+    }
+    @if (User.IsInRole("Administrador"))
+    {
+        <a asp-action="Delete" asp-route-id="@Model?.OrderId" class="btn btn-danger btn-sm">Eliminar</a>
+    }
+    <a asp-action="Index" class="btn btn-secondary btn-sm">Volver</a>
 </div>

@@ -15,6 +15,11 @@ Los valores sensibles se almacenan en User Secrets locales y
 | `BootstrapAdmin:Email` | Correo del usuario administrador creado al iniciar |
 | `BootstrapAdmin:Password` | Contraseña del administrador bootstrap |
 | `DemoSeller:Email` | Correo del usuario vendedor demo |
+| `DemoSeller:Password` | Contraseña del vendedor demo |
+| `DemoCliente:Email` | Correo del usuario demo con rol Cliente |
+| `DemoCliente:Password` | Contraseña del usuario demo Cliente |
+| `DemoConsulta:Email` | Correo del usuario demo con rol Consulta |
+| `DemoConsulta:Password` | Contraseña del usuario demo Consulta |
 | `Authentication:Google:ClientId` | Client ID de OAuth 2.0 en Google Cloud Console |
 | `Authentication:Google:ClientSecret` | Client Secret de OAuth 2.0 en Google Cloud Console |
 | `Email:SmtpHost` | Servidor SMTP (p. ej. `smtp.gmail.com`) |
@@ -39,8 +44,13 @@ dotnet user-secrets set "ConnectionStrings:NorthwindIdentity"   "Host=localhost;
 dotnet user-secrets set "BootstrapAdmin:Email"    "<correo-admin>"
 dotnet user-secrets set "BootstrapAdmin:Password" "<contraseña-admin>"
 
-# Usuario vendedor demo
+# Usuarios demo por rol
 dotnet user-secrets set "DemoSeller:Email" "<correo-vendedor>"
+dotnet user-secrets set "DemoSeller:Password" "<clave-vendedor>"
+dotnet user-secrets set "DemoCliente:Email" "<correo-cliente>"
+dotnet user-secrets set "DemoCliente:Password" "<clave-cliente>"
+dotnet user-secrets set "DemoConsulta:Email" "<correo-consulta>"
+dotnet user-secrets set "DemoConsulta:Password" "<clave-consulta>"
 
 # Google OAuth 2.0
 dotnet user-secrets set "Authentication:Google:ClientId"     "<client-id>"
@@ -95,14 +105,7 @@ http://localhost:5227/signin-google
 
 ## Usuarios creados al iniciar en Development
 
-| Usuario | Rol |
-|---|---|
-| Valor de `BootstrapAdmin:Email` (p. ej. `admin@northwind.local`) | Administrador |
-| Valor de `DemoSeller:Email` | Vendedor |
-
-> El usuario vendedor debe registrarse primero en la aplicación.
-> El seed asigna el rol `Vendedor` automáticamente si el correo coincide
-> con `DemoSeller:Email` y ya existe en la base de datos.
+Al iniciar en Development, el seed crea los 4 roles y un usuario por rol (Administrador, Vendedor, Cliente y Consulta) con los correos y contraseñas definidos en User Secrets. En producción (IIS) el seed no se ejecuta y los secretos se entregan mediante variables de entorno (por ejemplo `ConnectionStrings__NorthwindConnection` y `ConnectionStrings__NorthwindIdentity`).
 
 ---
 
@@ -119,4 +122,4 @@ dotnet run --launch-profile https
 # La app queda disponible en https://localhost:7015
 ```
 
-En producción, reemplazar User Secrets por **variables de entorno** o **Azure Key Vault**.
+En producción (IIS), los User Secrets no se cargan: usar variables de entorno de la máquina o Azure Key Vault.

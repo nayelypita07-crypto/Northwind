@@ -1,99 +1,43 @@
 @model NorthwindWeb.Models.Order
 
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Eliminar pedido";
 }
 
-<h1>Delete</h1>
+<h2>Eliminar pedido</h2>
+<div class="alert alert-danger">¿Está seguro de que desea eliminar este pedido?</div>
 
-<h3>Are you sure you want to delete this?</h3>
-<div>
-    <h4>Order</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.OrderDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.OrderDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.RequiredDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.RequiredDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ShippedDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ShippedDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Freight)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Freight)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ShipName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ShipName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ShipAddress)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ShipAddress)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ShipCity)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ShipCity)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ShipRegion)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ShipRegion)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ShipPostalCode)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ShipPostalCode)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ShipCountry)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ShipCountry)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Customer)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Customer.CustomerId)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Employee)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Employee.EmployeeId)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ShipViaNavigation)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ShipViaNavigation.ShipperId)
-        </dd>
-    </dl>
-    
+<div class="card border-0 shadow-sm" style="max-width:650px;">
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.OrderDate)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.OrderDate)</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Freight)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.Freight)</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.ShipName)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.ShipName)</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.ShipCity)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.ShipCity)</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.ShipCountry)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.ShipCountry)</dd>
+
+            <dt class="col-sm-4">Cliente</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.Customer.CompanyName)</dd>
+
+            <dt class="col-sm-4">Empleado</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(m => m.Employee.FirstName)</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="mt-3 d-flex gap-2">
     <form asp-action="Delete">
         <input type="hidden" asp-for="OrderId" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
+        <input type="submit" value="Confirmar eliminación" class="btn btn-danger btn-sm" />
     </form>
+    <a asp-action="Index" class="btn btn-secondary btn-sm">Cancelar</a>
 </div>
